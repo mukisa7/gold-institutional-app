@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Gold Institutional MT5 App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: Arial; background: #111; color: #ffd700; padding: 10px; }
+    button { margin: 5px; padding: 10px; background: #222; color: #ffd700; border: none; cursor: pointer; }
+    select, input { padding: 5px; margin: 5px; }
+    .card { background: #222; padding: 15px; margin: 10px 0; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Institutional Gold Scalper MT5</h1>
+
+  <div class="card">
+    <label>Account:</label>
+    <select id="account">
+      <option value="demo1">Demo 1</option>
+      <option value="demo2">Demo 2</option>
+    </select>
+    <p>Balance: $<span id="balance">1000</span></p>
+  </div>
+
+  <div class="card">
+    <h2 id="price">XAUUSD Price: --</h2>
+    <button onclick="buy()">BUY</button>
+    <button onclick="sell()">SELL</button>
+    <p>RR Set to 1:3</p>
+  </div>
+
+  <div class="card">
+    <h2>Trade History</h2>
+    <div id="history"></div>
+  </div>
+
+  <script>
+    let balance = 1000;
+    let history = [];
+
+    async function getPrice() {
+      try {
+        // Replace with your broker/MT5 Web API endpoint
+        // Example: https://api.mt5broker.com/prices?symbol=XAUUSD
+        const response = await fetch('https://api.mockmt5.com/xauusd'); // placeholder
+        const data = await response.json();
+        return parseFloat(data.price).toFixed(2);
+      } catch (e) {
+        console.log("API error, using simulated price");
+        return (1800 + Math.random()*20).toFixed(2);
+      }
+    }
+
+    async function updatePrice() {
+      const price = await getPrice();
+      document.getElementById('price').innerText = "XAUUSD Price: $" + price;
+    }
+
+    setInterval(updatePrice, 5000); // update every 5 seconds
+
+    async function buy() { await executeTrade("BUY"); }
+    async function sell() { await executeTrade("SELL"); }
+
+    async function executeTrade(type) {
+      const price = await getPrice();
+      const account = document.getElementById('account').value;
+      const trade = { account, type, price, rr: "1:3", time: new Date().toLocaleTimeString() };
+      history.push(trade);
+      document.getElementById('history').innerHTML = history.map(t => `${t.time} | ${t.account} | ${t.type} @ ${t.price} | RR ${t.rr}`).join("<br>");
+      alert(`${type} executed at $${price} | RR 1:3`);
+
+      // TODO: Send signal to MT5 broker API
+      // Example:
+      // await fetch(`https://api.mt5broker.com/trade`, { method: 'POST', body: JSON.stringify(trade) })
+    }
+
+    updatePrice();
+  </script>
+</body>
+  </html>
